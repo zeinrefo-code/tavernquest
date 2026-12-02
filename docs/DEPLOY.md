@@ -1,7 +1,12 @@
 # Deployment — exact steps (Onyx testnet, chain id `onyx-1`)
 
-Status as of 2 Dec 2026: **code complete and fully tested locally; deployment
-pending faucet funding of the deployer key** (see "Blocker" at the bottom).
+Status as of 2 Dec 2026: **DEPLOYED AND LIVE on Onyx testnet.** addpkg tx
+`851EF3333DEDEFB4EA3A68B226DF900855F6BCD3D2B54D82CACBC97FA3C3ECC0` at height
+1572815 (gas-wanted had to be raised to 30,000,000; simulation uses
+~23,969,843). Demo loop seeded and verified on-chain the same day:
+PostQuest #1 (50 GNOT escrow, height 1572828) -> ClaimQuest (1572830) ->
+SubmitProof (1572831) -> ApproveAndPay (1572834, escrow paid exactly
+50,000,000 ugnot to the adventurer). Board renders quest #1 as "paid".
 
 ## Accounts (throwaway, testnet only)
 
@@ -56,11 +61,13 @@ RPC: `https://rpc.onyx.testnets.gno.land:443` (chain `onyx-1`, live, height
 - Toolchain: Go 1.27.4 + gno/gnokey built from gnolang/gno **v1.8.0** source
   at `~/workspace/tools/` (`GNOROOT=~/workspace/tools/gno-src`).
 
-## Blocker (2 Dec 2026)
+## How the funding blocker was resolved (2 Dec 2026)
 
-The deployer account is created but holds **0 ugnot** (verified on-chain:
-`auth/accounts` returns null, balance empty). Two faucet POST attempts
-returned empty responses and no funds arrived; the funding action also hit
-an approval gate in this environment that timed out unanswered. Next step
-when approved: fund the deployer via the faucet (step 1), then run
-`./deploy.sh`.
+The faucet API is JSON-RPC (`drip`, params as an array) but demands an
+hCaptcha token, and hCaptcha verification hangs from this VM's cloud
+browser. Muhammad solved the captcha in person on the faucet hub
+(faucet.gno.land -> Onyx Faucet); 100 GNOT landed in the deployer
+(tx 9B25EDF876D639639B311A460DC4AD69640A7A14194DD710CC1D25D0BA28060E,
+height 1572772). `gnokey` was then routed through `tools/rpc-relay.py`
+(localhost relay forwarding via curl) because its own RPC client fails
+TLS through the egress proxy; deploy + seeding ran through the relay.

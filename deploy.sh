@@ -19,6 +19,10 @@ export GNOKEY_HOME="${GNOKEY_HOME:-$HID/gnokey-home}"
 PW_FILE="${PW_FILE:-$HID/keybase-password.txt}"
 
 RPC="https://rpc.onyx.testnets.gno.land:443"
+# gnokey cannot use this VM's egress proxy (TLS fails); it talks to a local
+# relay on 127.0.0.1:26657 instead (start: python3 tools/rpc-relay.py).
+# curl checks below keep using the public RPC directly.
+GNOKEY_REMOTE="http://127.0.0.1:26657"
 CHAIN_ID="onyx-1"
 DEPLOYER="g1d3ayp0vq3za7t5wuyk0mzyatp84yputqmntl9l"
 PKGPATH="gno.land/r/$DEPLOYER/tavernquest"
@@ -36,11 +40,12 @@ echo "== Step 1: addpkg $PKGPATH =="
 pw | gnokey maketx addpkg tavern-deployer \
   --home "$GNOKEY_HOME" \
   --insecure-password-stdin \
-  --remote "$RPC" \
+  --remote "$GNOKEY_REMOTE" \
   --chainid "$CHAIN_ID" \
   --pkgpath "$PKGPATH" \
   --pkgdir "$PKGDIR" \
-  --gas-wanted 20000000 \
+  --gas-wanted 30000000 \
+  --gas-fee 3000000ugnot \
   --max-deposit 5000000ugnot
 
 echo "== Step 2: verify — Render the board =="
